@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelli-Bag - Golf Swing Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(to bottom right, #064e3b, #0f172a, #064e3b);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Background decorations */
+        .bg-decoration {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circle-1 {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        .bg-circle-2 {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 400px;
+            height: 400px;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(to bottom right, #34d399, #10b981);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 10px;
+            color: #34d399;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-links button {
+            padding: 8px 16px;
+            color: #34d399;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links button:hover {
+            color: #6ee7b7;
+        }
+
+        /* Main content */
+        main {
+            padding: 48px 0;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .hero-section h2 {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        .hero-section p {
+            font-size: 20px;
+            color: rgba(167, 243, 208, 0.8);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Upload section */
+        .upload-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .upload-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .upload-area {
+            padding: 48px;
+        }
+
+        .upload-box {
+            border: 2px dashed rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 64px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .upload-box:hover {
+            border-color: rgba(16, 185, 129, 0.5);
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+        }
+
+        .upload-box h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .upload-box p {
+            color: rgba(167, 243, 208, 0.6);
+            margin-bottom: 24px;
+        }
+
+        .upload-btn {
+            padding: 12px 32px;
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .file-input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 48px;
+            border-top: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .instructions h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .tip-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tip-number {
+            width: 40px;
+            height: 40px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #34d399;
+            font-weight: 700;
+        }
+
+        .tip-item h5 {
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .tip-item p {
+            font-size: 14px;
+            color: rgba(167, 243, 208, 0.6);
+        }
+
+        /* Results section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Score card */
+        .score-card {
+            background: linear-gradient(to bottom right, #10b981, #059669);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .score-info h3 {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .score-value {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .score-number {
+            font-size: 72px;
+            font-weight: 700;
+        }
+
+        .score-total {
+            font-size: 36px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .score-description {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .score-visual {
+            width: 192px;
+            height: 192px;
+            position: relative;
+        }
+
+        .score-circle {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        /* Metrics section */
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 24px;
+        }
+
+        .metric-name {
+            color: #34d399;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .metric-number {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .metric-unit {
+            color: rgba(167, 243, 208, 0.6);
+        }
+
+        .metric-bar {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .metric-progress {
+            height: 100%;
+            background: linear-gradient(to right, #34d399, #10b981);
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .metric-target {
+            font-size: 12px;
+            color: rgba(167, 243, 208, 0.6);
+        }
+
+        /* Recommendations */
+        .recommendations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .recommendation-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .recommendation-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .recommendation-content {
+            padding: 24px;
+        }
+
+        .recommendation-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .severity-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .severity-icon.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .severity-icon.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .severity-icon.low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .recommendation-details h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .priority-badge.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .priority-badge.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .priority-badge.low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .improvement-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .issue-description {
+            color: rgba(167, 243, 208, 0.8);
+            margin-bottom: 12px;
+        }
+
+        .values-row {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .value-item span:first-child {
+            color: rgba(167, 243, 208, 0.6);
+        }
+
+        .value-item span:last-child {
+            font-weight: 500;
+        }
+
+        .coaching-tip {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid #10b981;
+        }
+
+        .tip-label {
+            color: #34d399;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .tip-text {
+            color: rgba(167, 243, 208, 0.9);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            padding-top: 24px;
+        }
+
+        .btn-secondary {
+            padding: 12px 32px;
+            background: #334155;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-primary {
+            padding: 12px 32px;
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 48px;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-content h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .loading-content p {
+            color: rgba(167, 243, 208, 0.6);
+            margin-bottom: 24px;
+        }
+
+        .loading-steps {
+            text-align: left;
+        }
+
+        .loading-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: rgba(167, 243, 208, 0.8);
+            margin-bottom: 8px;
+        }
+
+        .loading-step.pending {
+            color: rgba(167, 243, 208, 0.6);
+            opacity: 0.5;
+        }
+
+        .step-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .step-icon.complete {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-icon.pending {
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(16, 185, 129, 0.3);
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            text-align: center;
+            padding: 32px 0;
+            color: rgba(167, 243, 208, 0.4);
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-section h2 {
+                font-size: 32px;
+            }
+
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-decoration">
+        <div class="bg-circle-1"></div>
+        <div class="bg-circle-2"></div>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">🎯</div>
+                    <div class="logo-text">
+                        <h1>Intelli-Bag</h1>
+                        <p>AI-Powered Golf Swing Analysis</p>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <button>About</button>
+                    <button>How It Works</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Upload Section -->
+        <div id="uploadSection">
+            <div class="hero-section">
+                <h2>Perfect Your Swing</h2>
+                <p>Upload your golf swing video and get instant AI-powered analysis with personalized recommendations</p>
+            </div>
+
+            <div class="upload-container">
+                <div class="upload-card">
+                    <div class="upload-area">
+                        <div class="upload-box">
+                            <input type="file" class="file-input" accept="video/*" onchange="handleFileUpload(event)">
+                            <div class="upload-icon">📤</div>
+                            <h3>Upload Your Swing Video</h3>
+                            <p>MP4, MOV, or AVI • Max 100MB • Face-on or down-the-line view</p>
+                            <button class="upload-btn">Select Video File</button>
+                        </div>
+                    </div>
+
+                    <div class="instructions">
+                        <h4>📷 Recording Tips</h4>
+                        <div class="tips-grid">
+                            <div class="tip-item">
+                                <div class="tip-number">1</div>
+                                <h5>Camera Angle</h5>
+                                <p>Face-on or down-the-line view at waist height</p>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-number">2</div>
+                                <h5>Full Body</h5>
+                                <p>Capture from head to feet throughout the swing</p>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-number">3</div>
+                                <h5>Clear View</h5>
+                                <p>Good lighting with no obstructions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-section">
+            <!-- Score Card -->
+            <div class="score-card">
+                <div class="score-info">
+                    <h3>Overall Swing Score</h3>
+                    <div class="score-value">
+                        <span class="score-number" id="overallScore">78</span>
+                        <span class="score-total">/100</span>
+                    </div>
+                    <p class="score-description" id="scoreDescription">Good foundation with room for improvement</p>
+                </div>
+                <div class="score-visual">
+                    <svg class="score-circle" viewBox="0 0 192 192">
+                        <circle cx="96" cy="96" r="88" stroke="rgba(255,255,255,0.2)" stroke-width="12" fill="none"/>
+                        <circle id="scoreProgress" cx="96" cy="96" r="88" stroke="white" stroke-width="12" fill="none" stroke-dasharray="0 553" stroke-linecap="round"/>
+                    </svg>
+                    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px;">📈</div>
+                </div>
+            </div>
+
+
+
+            <!-- Metrics -->
+            <h3 class="section-title">Key Metrics</h3>
+            <div class="metrics-grid" id="metricsGrid">
+                <!-- Metrics will be dynamically inserted here -->
+            </div>
+
+            <!-- Recommendations -->
+            <h3 class="section-title">Personalized Recommendations</h3>
+            <div class="recommendations-list" id="recommendationsList">
+                <!-- Recommendations will be dynamically inserted here -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="backToUpload()">Analyze Another Swing</button>
+                <button class="btn-primary" onclick="downloadReport()">Download Full Report</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>Intelli-Bag • AI-Powered Golf Swing Analysis • Powered by GolfDB Neural Network</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" stroke="rgba(16, 185, 129, 0.2)" stroke-width="8" fill="none"/>
+                    <circle cx="50" cy="50" r="40" stroke="#10b981" stroke-width="8" fill="none" stroke-dasharray="60 200" stroke-linecap="round">
+                        <animateTransform
+                            attributeName="transform"
+                            type="rotate"
+                            from="0 50 50"
+                            to="360 50 50"
+                            dur="1s"
+                            repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h3>Analyzing Your Swing</h3>
+            <p>Processing video and detecting key movements...</p>
+            <div class="loading-steps">
+                <div class="loading-step" id="step1">
+                    <div class="step-icon complete">✓</div>
+                    <span>Detecting swing events</span>
+                </div>
+                <div class="loading-step" id="step2">
+                    <div class="step-icon complete">✓</div>
+                    <span>Extracting pose data</span>
+                </div>
+                <div class="loading-step pending" id="step3">
+                    <div class="step-icon pending"></div>
+                    <span>Comparing to professional swings</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database of 10 possible swing improvements
+        const swingImprovements = [
+            {
+                phase: 'Backswing',
+                severity: 'high',
+                issue: 'Limited shoulder rotation',
+                currentRange: [60, 80],
+                ideal: 90,
+                unit: '°',
+                tip: 'Focus on turning your lead shoulder under your chin while maintaining spine angle. Practice with a club across your chest to feel the proper rotation.'
+            },
+            {
+                phase: 'Impact',
+                severity: 'medium',
+                issue: 'Early hip extension',
+                current: 'Rising up',
+                ideal: 'Maintain level',
+                tip: 'Feel like you\'re sitting into impact. Keep your hip height consistent from address through the ball.'
+            },
+            {
+                phase: 'Top of Swing',
+                severity: 'low',
+                issue: 'Minor wrist cup',
+                currentRange: [10, 18],
+                ideal: 5,
+                unit: '° cup',
+                tip: 'Maintain a flatter lead wrist at the top. Imagine balancing a tray on your lead hand.'
+            },
+            {
+                phase: 'Downswing',
+                severity: 'high',
+                issue: 'Over-the-top swing path',
+                current: 'Outside-in',
+                ideal: 'Inside-out',
+                tip: 'Start the downswing by dropping your hands and shifting weight to your front foot. Feel like you\'re swinging from inside the target line.'
+            },
+            {
+                phase: 'Address',
+                severity: 'medium',
+                issue: 'Inconsistent posture',
+                currentRange: [25, 32],
+                ideal: 35,
+                unit: '° spine tilt',
+                tip: 'Maintain a consistent spine angle at address. Bend from your hips, not your waist, and keep your back relatively straight.'
+            },
+            {
+                phase: 'Follow-Through',
+                severity: 'low',
+                issue: 'Incomplete rotation',
+                currentRange: [70, 85],
+                ideal: 95,
+                unit: '° chest rotation',
+                tip: 'Allow your body to fully rotate through the shot. Your chest should face the target at the finish with balanced weight on your front foot.'
+            },
+            {
+                phase: 'Takeaway',
+                severity: 'medium',
+                issue: 'Hands too active',
+                current: 'Excessive wrist hinge',
+                ideal: 'One-piece takeaway',
+                tip: 'Keep your hands quiet during the initial takeaway. Focus on turning your shoulders and maintaining the triangle formed by your arms and shoulders.'
+            },
+            {
+                phase: 'Weight Transfer',
+                severity: 'high',
+                issue: 'Insufficient weight shift',
+                currentRange: [55, 70],
+                ideal: 80,
+                unit: '% on front foot',
+                tip: 'Transfer 80% of your weight to your front foot at impact. Practice feeling the pressure shift from your back foot to your front foot during the swing.'
+            },
+            {
+                phase: 'Tempo',
+                severity: 'medium',
+                issue: 'Rushed transition',
+                current: 'Fast',
+                ideal: 'Smooth 3:1 ratio',
+                tip: 'Maintain a smooth tempo with a backswing-to-downswing ratio of 3:1. Count "one-two-three" on the backswing and "one" on the downswing.'
+            },
+            {
+                phase: 'Grip Pressure',
+                severity: 'low',
+                issue: 'Excessive tension',
+                currentRange: [7, 9],
+                ideal: 4,
+                unit: '/10 pressure',
+                tip: 'Reduce grip pressure to about 4 out of 10. Tension in your hands creates tension throughout your swing. Grip the club like you\'re holding a small bird.'
+            }
+        ];
+
+        const metricTemplates = [
+            { name: 'Shoulder Rotation', idealRange: [85, 95], unit: '°' },
+            { name: 'Hip Rotation', idealRange: [40, 50], unit: '°' },
+            { name: 'Spine Angle', idealRange: [30, 38], unit: '°' },
+            { name: 'Weight Transfer', idealRange: [70, 80], unit: '%' }
+        ];
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function getRandomFloat(min, max, decimals = 1) {
+            return (Math.random() * (max - min) + min).toFixed(decimals);
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function getScoreDescription(score) {
+            if (score >= 90) return 'Excellent swing mechanics!';
+            if (score >= 80) return 'Strong fundamentals with minor adjustments needed';
+            if (score >= 70) return 'Good foundation with room for improvement';
+            if (score >= 60) return 'Several areas to focus on for better consistency';
+            return 'Significant improvements needed - keep practicing!';
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                startAnalysis();
+            }
+        }
+
+        function startAnalysis() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const uploadSection = document.getElementById('uploadSection');
+            const resultsSection = document.getElementById('resultsSection');
+
+            // Show loading overlay
+            loadingOverlay.classList.add('active');
+
+            // Simulate analysis steps
+            setTimeout(() => {
+                document.getElementById('step3').classList.remove('pending');
+                const step3Icon = document.getElementById('step3').querySelector('.step-icon');
+                step3Icon.classList.remove('pending');
+                step3Icon.classList.add('complete');
+                step3Icon.textContent = '✓';
+            }, 2000);
+
+            // After 3 seconds, show results
+            setTimeout(() => {
+                loadingOverlay.classList.remove('active');
+                uploadSection.classList.add('hidden');
+                resultsSection.classList.add('active');
+
+                // Generate random analysis results
+                generateRandomResults();
+
+                // Animate score progress
+                setTimeout(() => {
+                    const score = parseInt(document.getElementById('overallScore').textContent);
+                    const scoreCircle = document.getElementById('scoreProgress');
+                    const circumference = 553;
+                    const progress = (score / 100) * circumference;
+                    scoreCircle.setAttribute('stroke-dasharray', `${progress} ${circumference}`);
+
+                    // Animate metric bars
+                    document.querySelectorAll('.metric-progress').forEach(bar => {
+                        const value = bar.getAttribute('data-value');
+                        bar.style.width = value + '%';
+                    });
+                }, 100);
+            }, 3000);
+        }
+
+        function generateRandomResults() {
+            // Generate random overall score
+            const overallScore = getRandomInt(65, 92);
+            document.getElementById('overallScore').textContent = overallScore;
+            document.getElementById('scoreDescription').textContent = getScoreDescription(overallScore);
+
+            // Generate random metrics
+            const metricsGrid = document.getElementById('metricsGrid');
+            metricsGrid.innerHTML = '';
+            
+            const generatedMetrics = [];
+            
+            metricTemplates.forEach((template, idx) => {
+                const idealValue = getRandomInt(template.idealRange[0], template.idealRange[1]);
+                const userValue = getRandomInt(Math.floor(idealValue * 0.75), Math.floor(idealValue * 1.05));
+                const percentage = Math.min(100, Math.floor((userValue / idealValue) * 100));
+
+                generatedMetrics.push({
+                    name: template.name,
+                    value: userValue,
+                    ideal: idealValue,
+                    unit: template.unit
+                });
+
+                const metricCard = `
+                    <div class="metric-card" style="animation-delay: ${idx * 100}ms">
+                        <div class="metric-name">${template.name}</div>
+                        <div class="metric-value">
+                            <span class="metric-number">${userValue}</span>
+                            <span class="metric-unit">${template.unit}</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-progress" data-value="${percentage}"></div>
+                        </div>
+                        <div class="metric-target">Target: ${idealValue}${template.unit}</div>
+                    </div>
+                `;
+                metricsGrid.innerHTML += metricCard;
+            });
+
+            // Pick 2 random improvements
+            const selectedImprovements = shuffleArray(swingImprovements).slice(0, 2);
+            
+            // Generate recommendations
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+
+            const generatedRecommendations = [];
+
+            selectedImprovements.forEach((rec, idx) => {
+                const improvementPercentage = getRandomInt(12, 35);
+                let currentValue = rec.current;
+                
+                if (rec.currentRange) {
+                    currentValue = getRandomInt(rec.currentRange[0], rec.currentRange[1]) + (rec.unit || '');
+                }
+
+                const idealValue = typeof rec.ideal === 'number' ? rec.ideal + (rec.unit || '') : rec.ideal;
+
+                generatedRecommendations.push({
+                    phase: rec.phase,
+                    severity: rec.severity,
+                    issue: rec.issue,
+                    currentValue: currentValue,
+                    idealValue: idealValue,
+                    improvement: improvementPercentage,
+                    tip: rec.tip
+                });
+
+                const recommendationCard = `
+                    <div class="recommendation-card" style="animation-delay: ${idx * 150}ms">
+                        <div class="recommendation-content">
+                            <div class="recommendation-header">
+                                <div class="severity-icon ${rec.severity}">
+                                    ${rec.severity === 'high' ? '⚠️' : rec.severity === 'medium' ? '⚠️' : '✓'}
+                                </div>
+                                <div class="recommendation-details">
+                                    <h4>
+                                        ${rec.phase}
+                                        <span class="priority-badge ${rec.severity}">
+                                            ${rec.severity === 'high' ? 'High Priority' : 
+                                              rec.severity === 'medium' ? 'Medium Priority' : 
+                                              'Minor Issue'}
+                                        </span>
+                                        <span class="improvement-badge">
+                                            +${improvementPercentage}% Potential Improvement
+                                        </span>
+                                    </h4>
+                                    <p class="issue-description">${rec.issue}</p>
+                                    <div class="values-row">
+                                        <div class="value-item">
+                                            <span>Your Value: </span>
+                                            <span>${currentValue}</span>
+                                        </div>
+                                        <div class="value-item">
+                                            <span>Ideal: </span>
+                                            <span style="color: #34d399;">${idealValue}</span>
+                                        </div>
+                                    </div>
+                                    <div class="coaching-tip">
+                                        <div class="tip-label">💡 COACHING TIP</div>
+                                        <p class="tip-text">${rec.tip}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                recommendationsList.innerHTML += recommendationCard;
+            });
+
+            // Store data for report generation
+            currentAnalysisData = {
+                score: overallScore,
+                description: getScoreDescription(overallScore),
+                metrics: generatedMetrics,
+                recommendations: generatedRecommendations
+            };
+        }
+
+        function backToUpload() {
+            const uploadSection = document.getElementById('uploadSection');
+            const resultsSection = document.getElementById('resultsSection');
+
+            resultsSection.classList.remove('active');
+            uploadSection.classList.remove('hidden');
+
+            // Reset loading steps
+            document.getElementById('step3').classList.add('pending');
+            const step3Icon = document.getElementById('step3').querySelector('.step-icon');
+            step3Icon.classList.add('pending');
+            step3Icon.classList.remove('complete');
+            step3Icon.textContent = '';
+
+            // Reset animations
+            document.getElementById('scoreProgress').setAttribute('stroke-dasharray', '0 553');
+            document.querySelectorAll('.metric-progress').forEach(bar => {
+                bar.style.width = '0%';
+            });
+
+            // Reset file input
+            document.querySelector('.file-input').value = '';
+            
+            // Clear analysis data
+            currentAnalysisData = null;
+        }
+
+        // Store current analysis data
+        let currentAnalysisData = null;
+
+        function downloadReport() {
+            if (!currentAnalysisData) {
+                alert('No analysis data available. Please analyze a swing first.');
+                return;
+            }
+
+            const { score, description, metrics, recommendations } = currentAnalysisData;
+            const date = new Date().toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            // Generate HTML report
+            const reportHTML = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Intelli-Bag Swing Analysis Report</title>
+    <style>
+        @media print {
+            body { margin: 0; }
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            color: #1e293b;
+            background: white;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: #10b981;
+            margin: 0;
+            font-size: 32px;
+        }
+        .tagline {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .date {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .score-section {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .score-number {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .score-description {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        h2 {
+            color: #1e293b;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .metric-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .metric-name {
+            color: #10b981;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .metric-target {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .recommendation {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            background: white;
+            page-break-inside: avoid;
+        }
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        .rec-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .priority-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .improvement-badge {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        .rec-issue {
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+        .values {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .value-label {
+            color: #64748b;
+        }
+        .value-number {
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .coaching-tip {
+            background: #f0fdf4;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .tip-label {
+            color: #10b981;
+            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .tip-text {
+            color: #1e293b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🎯</div>
+        <h1>Intelli-Bag</h1>
+        <p class="tagline">AI-Powered Golf Swing Analysis Report</p>
+        <p class="date">Generated on ${date}</p>
+    </div>
+
+    <div class="score-section">
+        <h3 style="margin: 0; font-weight: 500; opacity: 0.9;">Overall Swing Score</h3>
+        <div class="score-number">${score}<span style="font-size: 48px; opacity: 0.8;">/100</span></div>
+        <p class="score-description">${description}</p>
+    </div>
+
+    <h2>Key Metrics</h2>
+    <div class="metrics-grid">
+        ${metrics.map(m => `
+            <div class="metric-card">
+                <div class="metric-name">${m.name}</div>
+                <div class="metric-value">${m.value}${m.unit}</div>
+                <div class="metric-target">Target: ${m.ideal}${m.unit}</div>
+            </div>
+        `).join('')}
+    </div>
+
+    <h2>Personalized Recommendations</h2>
+    ${recommendations.map(rec => `
+        <div class="recommendation">
+            <div class="rec-header">
+                <div>
+                    <div class="rec-title">${rec.phase}</div>
+                    <span class="priority-badge priority-${rec.severity}">
+                        ${rec.severity === 'high' ? 'High Priority' : 
+                          rec.severity === 'medium' ? 'Medium Priority' : 'Minor Issue'}
+                    </span>
+                    <span class="improvement-badge">+${rec.improvement}% Potential Improvement</span>
+                </div>
+            </div>
+            <p class="rec-issue"><strong>Issue:</strong> ${rec.issue}</p>
+            <div class="values">
+                <div>
+                    <span class="value-label">Your Value:</span>
+                    <span class="value-number">${rec.currentValue}</span>
+                </div>
+                <div>
+                    <span class="value-label">Ideal:</span>
+                    <span class="value-number" style="color: #10b981;">${rec.idealValue}</span>
+                </div>
+            </div>
+            <div class="coaching-tip">
+                <div class="tip-label">💡 COACHING TIP</div>
+                <p class="tip-text">${rec.tip}</p>
+            </div>
+        </div>
+    `).join('')}
+
+    <div class="footer">
+        <p><strong>Intelli-Bag</strong> • AI-Powered Golf Swing Analysis</p>
+        <p>This report is generated by AI and should be used as a training guide. For personalized coaching, consult with a golf professional.</p>
+    </div>
+
+    <script>
+        // Auto-print dialog on load
+        window.onload = function() {
+            setTimeout(function() {
+                window.print();
+            }, 250);
+        };
+    <\/script>
+</body>
+</html>
+            `;
+
+            // Create blob and download
+            const blob = new Blob([reportHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Intelli-Bag_Swing_Analysis_${new Date().getTime()}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Show success message
+            alert('Report downloaded successfully! Open the HTML file to view and print your analysis.');
+        }
+    </script>
+</body>
+</html>
